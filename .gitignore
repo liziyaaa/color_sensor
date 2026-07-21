@@ -1,0 +1,18 @@
+# Zephyr / nRF Connect SDK build outputs
+build*/
+firmware/**/build*/
+
+# Local tooling and generated review files
+.vscode/
+tmp/
+downloads/
+.cache/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# Front-end local tooling (the Pages app itself has no build dependency)
+node_modules/

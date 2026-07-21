@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="DualColor 双通道颜色传感器 Web Bluetooth 上位机">
+  <title>DualColor 上位机</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <div>
+        <h1>DualColor</h1>
+        <p>双通道颜色采集上位机</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="demoButton" class="button secondary" type="button">演示模式</button>
+      <button id="connectButton" class="button primary" type="button">连接设备</button>
+      <button id="disconnectButton" class="button danger hidden" type="button">断开</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section id="browserNotice" class="notice hidden" role="alert">
+      当前浏览器不支持 Web Bluetooth。请在电脑端 Chrome 或 Edge 中通过 HTTPS 打开本页面。
+    </section>
+
+    <section class="status-bar" aria-label="设备状态">
+      <div class="status-primary">
+        <span id="connectionDot" class="status-dot offline"></span>
+        <div>
+          <span class="eyebrow">连接状态</span>
+          <strong id="connectionStatus">未连接</strong>
+        </div>
+      </div>
+      <div class="status-item"><span>设备</span><strong id="deviceName">—</strong></div>
+      <div class="status-item"><span>采集序号</span><strong id="sequenceValue">—</strong></div>
+      <div class="status-item"><span>数据状态</span><strong id="packetStatus" class="text-muted">等待数据</strong></div>
+      <div class="status-item"><span>接收帧数</span><strong id="frameCount">0</strong></div>
+    </section>
+
+    <section class="sensor-grid" aria-label="双通道颜色">
+      <article class="sensor-card" data-channel="1">
+        <div class="card-heading">
+          <div><span class="eyebrow">SENSOR 01</span><h2>通道 1</h2></div>
+          <span id="channel1Badge" class="badge waiting">等待</span>
+        </div>
+        <div id="channel1Swatch" class="color-swatch"><span>等待采集</span></div>
+        <div class="brightness-row">
+          <span>Clear 亮度</span><strong id="channel1Clear">—</strong>
+        </div>
+        <div class="brightness-track"><i id="channel1Brightness"></i></div>
+        <div class="rgb-values">
+          <div><span class="dot red"></span><small>Red</small><strong id="channel1Red">—</strong></div>
+          <div><span class="dot green"></span><small>Green</small><strong id="channel1Green">—</strong></div>
+          <div><span class="dot blue"></span><small>Blue</small><strong id="channel1Blue">—</strong></div>
+        </div>
+        <p id="channel1Ratio" class="ratio-line">R/C — · G/C — · B/C —</p>
+      </article>
+
+      <article class="sensor-card" data-channel="2">
+        <div class="card-heading">
+          <div><span class="eyebrow">SENSOR 02</span><h2>通道 2</h2></div>
+          <span id="channel2Badge" class="badge waiting">等待</span>
+        </div>
+        <div id="channel2Swatch" class="color-swatch"><span>等待采集</span></div>
+        <div class="brightness-row">
+          <span>Clear 亮度</span><strong id="channel2Clear">—</strong>
+        </div>
+        <div class="brightness-track"><i id="channel2Brightness"></i></div>
+        <div class="rgb-values">
+          <div><span class="dot red"></span><small>Red</small><strong id="channel2Red">—</strong></div>
+          <div><span class="dot green"></span><small>Green</small><strong id="channel2Green">—</strong></div>
+          <div><span class="dot blue"></span><small>Blue</small><strong id="channel2Blue">—</strong></div>
+        </div>
+        <p id="channel2Ratio" class="ratio-line">R/C — · G/C — · B/C —</p>
+      </article>
+
+      <article class="difference-card">
+        <div class="card-heading">
+          <div><span class="eyebrow">COMPARISON</span><h2>通道差异</h2></div>
+          <span id="differenceBadge" class="badge waiting">等待</span>
+        </div>
+        <div class="difference-gauge">
+          <svg viewBox="0 0 120 70" role="img" aria-label="双通道颜色差异">
+            <path class="gauge-bg" d="M15 60 A45 45 0 0 1 105 60"/>
+            <path id="gaugeValue" class="gauge-value" d="M15 60 A45 45 0 0 1 105 60"/>
+          </svg>
+          <strong id="differenceValue">—</strong>
+          <span>归一化 RGB 差异</span>
+        </div>
+        <div class="comparison-swatches">
+          <i id="miniSwatch1"></i><span>CH1</span>
+          <i id="miniSwatch2"></i><span>CH2</span>
+        </div>
+        <p class="card-note">&lt;5% 一致性良好，5%～15% 需关注，&gt;15% 差异明显。</p>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">TREND</span><h2>颜色变化曲线</h2></div>
+          <div class="segmented" role="group" aria-label="曲线通道">
+            <button class="active" type="button" data-chart-channel="1">通道 1</button>
+            <button type="button" data-chart-channel="2">通道 2</button>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="red"></i>R 比例</span><span><i class="green"></i>G 比例</span>
+          <span><i class="blue"></i>B 比例</span><span><i class="clear"></i>Clear</span>
+        </div>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        <p id="chartEmpty" class="empty-message">收到数据后将在这里显示最近 120 次采集趋势</p>
+      </article>
+
+      <article class="panel history-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">HISTORY</span><h2>历史色块</h2></div>
+          <button id="exportButton" class="text-button" type="button" disabled>导出 CSV</button>
+        </div>
+        <div class="history-labels"><span>通道 1</span><span>通道 2</span></div>
+        <div id="historyList" class="history-list">
+          <p class="empty-message">每次采集会新增一组颜色记录</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">DEBUG</span><h2>原始数据日志</h2></div>
+        <div class="log-actions">
+          <label class="checkbox"><input id="autoScroll" type="checkbox" checked> 自动滚动</label>
+          <button id="copyLogButton" class="text-button" type="button">复制</button>
+          <button id="clearLogButton" class="text-button" type="button">清空</button>
+        </div>
+      </div>
+      <div id="rawLog" class="raw-log" role="log" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <p>色块为原始 RGBC 归一化预览，精确色度测量需要白平衡和颜色标定。</p>
+      <a href="https://github.com/liziyaaa/color_sensor" target="_blank" rel="noreferrer">查看 GitHub 工程</a>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
